@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Thi đấu – Ghi nhận thời gian</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 { font-size: 40px; }
+h2 { font-size: 30px; }
+
+#timer {
+  font-size: 60px;
+  font-weight: bold;
+  color: red;
+  margin: 20px;
+}
+
+button {
+  font-size: 26px;
+  padding: 20px 30px;
+  margin: 10px;
+  cursor: pointer;
+}
+
+.student {
+  width: 180px;
+  background: #2196F3;
+  color: white;
+  border: none;
+}
+
+.student:disabled {
+  background: #aaa;
+}
+
+table {
+  margin: auto;
+  margin-top: 30px;
+  width: 90%;
+  border-collapse: collapse;
+  font-size: 24px;
+}
+
+th, td {
+  border: 2px solid #333;
+  padding: 10px;
+}
+
+th {
+  background: #f2f2f2;
+}
+</style>
+</head>
+
+<body>
+
+<h1>THI ĐẤU TRẢ LỜI NHANH</h1>
+
+<button onclick="startQuestion()" style="background:green;color:white">
+▶ BẮT ĐẦU CÂU HỎI
+</button>
+
+<h2 id="info">Chưa bắt đầu</h2>
+
+<div id="timer">0.00 s</div>
+
+<div id="students"></div>
+
+<h2>KẾT QUẢ & XẾP HẠNG</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Hạng</th>
+  <th>Học sinh</th>
+  <th>Thời gian (s)</th>
+</tr>
+</thead>
+<tbody id="result"></tbody>
+</table>
+
+<script>
+let startTime = null;
+let timerInterval = null;
+let question = 0;
+
+const students = [
+  "HS 1","HS 2","HS 3","HS 4","HS 5",
+  "HS 6","HS 7","HS 8","HS 9","HS 10"
+];
+
+const buttons = {};
+let results = [];
+
+const box = document.getElementById("students");
+
+/* Tạo thẻ HS */
+students.forEach(name => {
+  const btn = document.createElement("button");
+  btn.innerText = name;
+  btn.className = "student";
+  btn.onclick = () => record(name);
+  box.appendChild(btn);
+  buttons[name] = btn;
+});
+
+/* Bắt đầu câu hỏi */
+function startQuestion(){
+  question++;
+  startTime = Date.now();
+  results = [];
+
+  document.getElementById("info").innerText =
+    "Câu hỏi số " + question;
+
+  document.getElementById("result").innerHTML = "";
+
+  for (let name in buttons) {
+    buttons[name].disabled = false;
+  }
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 50);
+}
+
+/* Đồng hồ realtime */
+function updateTimer(){
+  if(!startTime) return;
+  let t = ((Date.now() - startTime) / 1000).toFixed(2);
+  document.getElementById("timer").innerText = t + " s";
+}
+
+/* Ghi thời gian HS */
+function record(name){
+  if(!startTime) return;
+  if(results.find(r => r.name === name)) return;
+
+  const t = ((Date.now() - startTime) / 1000).toFixed(2);
+  results.push({ name: name, time: parseFloat(t) });
+  buttons[name].disabled = true;
+
+  if(results.length === students.length){
+    finishQuestion();
+  }
+}
+
+/* Kết thúc câu – xếp hạng */
+function finishQuestion(){
+  clearInterval(timerInterval);
+  startTime = null;
+
+  results.sort((a,b) => a.time - b.time);
+
+  const tbody = document.getElementById("result");
+  tbody.innerHTML = "";
+
+  results.forEach((r, i) => {
+    const row = document.createElement("tr");
+    row.innerHTML =
+      `<td>${i+1}</td><td>${r.name}</td><td>${r.time}</td>`;
+    tbody.appendChild(row);
+  });
+}
+</script>
+
+</body>
+</html>
